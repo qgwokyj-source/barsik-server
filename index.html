@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Barsik Chat</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f0f0f;
+    color: white;
+}
+
+#chat {
+    height: 90vh;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.msg {
+    margin: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.user {
+    background: #2b2b2b;
+    margin-left: auto;
+}
+
+.bot {
+    background: #1e3a8a;
+    margin-right: auto;
+}
+
+#input {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
+input {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    outline: none;
+}
+
+button {
+    padding: 15px;
+    background: #1e3a8a;
+    color: white;
+    border: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="chat"></div>
+
+<div id="input">
+    <input id="text" placeholder="Напиши сообщение...">
+    <button onclick="send()">➤</button>
+</div>
+
+<script>
+let chat = document.getElementById("chat");
+
+function add(text, cls){
+    let div = document.createElement("div");
+    div.className = "msg " + cls;
+    div.innerText = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+async function send(){
+
+    let input = document.getElementById("text");
+    let text = input.value;
+    if(!text) return;
+
+    add(text, "user");
+    input.value = "";
+
+    let r = await fetch("https://YOUR_BACKEND_URL/chat", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({message: text})
+    });
+
+    let d = await r.json();
+
+    add(d.reply, "bot");
+}
+</script>
+
+</body>
+</html>
